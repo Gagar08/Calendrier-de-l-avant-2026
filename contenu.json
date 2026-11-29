@@ -2,8 +2,8 @@
   {
     "jour": 1,
     "type": "texte",
-    "titre": "Message du premier jour",
-    "texte": "Bienvenue dans ce petit calendrier de l'avent. Un petit mot doux pour commencer cette saison de douceur et de bonne humeur."
+    "titre": "Un petit mot doux pour commencer",
+    "texte": "Papa, Maman, pour tout le monde vous êtes mes parents. Mais pour moi vous êtes le monde <3"
   },
   {
     "jour": 2,
@@ -14,21 +14,23 @@
   },
   {
     "jour": 3,
-    "type": "texte",
+    "type": "blague",
     "titre": "Blague du jour",
-    "texte": "Pourquoi le Père Noël aime-t-il les ordinateurs ? Parce qu'ils ont toujours un bon logiciel de cadeaux !"
+    "texte": "Quel est le gâteau le plus dur du monde ?",
+    "reponse": "La bûche de Noël !"
   },
   {
     "jour": 4,
-    "type": "texte",
-    "titre": "La première neige",
-    "texte": "Le soir, les flocons ont recouvert le jardin. Au matin, le monde semblait neuf et tout silencieux."
+    "type": "lien",
+    "titre": "Le puzzle du cadeau",
+    "texte": "Reconstitue l'image en faisant glisser les pièces voisines de la case vide.",
+    "lien": "jeux.html?jour=4"
   },
   {
     "jour": 5,
     "type": "texte",
     "titre": "Un souhait pour décembre",
-    "texte": "Que ce mois t'apporte de beaux moments, des rires partagés et de jolies surprises."
+    "texte": "Que ce mois vous apporte de beaux moments, des rires partagés et de jolies surprises."
   },
   {
     "jour": 6,
@@ -46,14 +48,16 @@
   {
     "jour": 8,
     "type": "texte",
-    "titre": "Une mélodie de décembre",
-    "texte": "Certaines chansons ont le pouvoir de ramener un souvenir, une odeur de fête ou la chaleur d'une soirée passée ensemble."
+    "titre": "Énigme de logique",
+    "texte": "Je suis un nombre à deux chiffres. La somme de mes chiffres vaut 9. Si on inverse mes chiffres, le nombre obtenu est inférieur de 27. Quel est mon nombre ?",
+    "reponse": "63"
   },
   {
     "jour": 9,
-    "type": "texte",
+    "type": "blague",
     "titre": "La blague du renne",
-    "texte": "Pourquoi les rennes aiment-ils les vacances ? Parce qu'ils peuvent enfin se reposer sur leurs lauriers !"
+    "texte": "Pourquoi les rennes aiment-ils les vacances ?",
+    "reponse" : "Parce qu'ils peuvent enfin se reposer sur leurs lauriers !"
   },
   {
     "jour": 10,

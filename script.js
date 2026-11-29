@@ -31,6 +31,7 @@ function getGiftAssets(dayNumber) {
 }
 
 const STORAGE_KEY = "calendrier-avent-ouvert-2026";
+const WELCOME_STORAGE_KEY = "calendrier-avent-bienvenue-v1";
 const CONTENT_PATH = "contenu.json";
 const GIFT_ANIMATION_DURATION = 1450;
 const SLIDE_ANIMATION_DURATION = 220;
@@ -62,11 +63,17 @@ const casePositionEl = document.getElementById("case-position");
 const modalEl = document.getElementById("modal");
 const modalContentEl = document.getElementById("modal-content");
 const modalDayEl = document.getElementById("modal-day");
+const welcomeTitleEl = document.getElementById("welcome-title");
 const lockMessageEl = document.getElementById("lock-message");
 const musicToggleEl = document.getElementById("music-toggle");
+const devToolsEl = document.getElementById("dev-tools");
+const devJumpFormEl = document.getElementById("dev-jump-form");
+const devJumpDayEl = document.getElementById("dev-jump-day");
+const devWelcomeEl = document.getElementById("dev-welcome");
 const devResetEl = document.getElementById("dev-reset");
 const gameOverlayEl = document.getElementById("game-overlay");
 const gameFrameEl = document.getElementById("game-frame");
+const fireworksCanvasEl = document.getElementById("fireworks");
 const isLocalDevelopment = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
 const isDeveloperMode = isLocalDevelopment || new URLSearchParams(window.location.search).get("dev") === "1";
 const musicEl = new Audio();
@@ -286,6 +293,7 @@ function renderCalendar(entryDirection = 0) {
   calendarEl.replaceChildren(caseButton);
   updateCarouselControls();
   casePositionEl.textContent = `${currentIndex + 1} / ${DAYS.length}`;
+  if (isDeveloperMode) devJumpDayEl.value = String(day);
 
   if (enteringClass) {
     requestAnimationFrame(() => {
@@ -336,7 +344,10 @@ function findContentByDay(dayNumber) {
 
 function closeModal() {
   modalEl.classList.remove("is-open");
+  modalEl.classList.remove("is-welcome");
   modalEl.setAttribute("aria-hidden", "true");
+  modalEl.setAttribute("aria-labelledby", "modal-title");
+  welcomeTitleEl.hidden = true;
   modalContentEl.innerHTML = "";
 }
 
@@ -348,11 +359,151 @@ function openGame(url) {
   gameFrameEl.focus();
 }
 
+function showWelcomeMessage() {
+  modalDayEl.hidden = true;
+  welcomeTitleEl.hidden = false;
+  modalEl.setAttribute("aria-labelledby", "welcome-title");
+  const contentNode = document.createElement("div");
+  contentNode.className = "modal-content-inner";
+
+  const message = document.createElement("p");
+  message.className = "modal-body";
+  message.textContent = "Bienvenue dans ce petit calendrier de l'avent !\nEt oui, héhé, je vous ai concocté une nouvelle version un peu plus aboutie que celle de l'année dernière !\nPour commencer, vous pouvez constater une nouvelle disposition des cases. Il est désormais possible de naviguer avec les flèches ou en slidant avec le doigt.\nVous constaterez aussi un bouton Play/Pause à droite du titre pour satifaire vos oreille.\nJe vous souhaite un très bon mois de décembre !\n\nP.S. : N'hésitez pas à me faire des retours s'il y a des bugs.";
+
+  contentNode.append(message);
+  modalContentEl.replaceChildren(contentNode);
+  modalEl.classList.add("is-welcome");
+  modalEl.classList.add("is-open");
+  modalEl.setAttribute("aria-hidden", "false");
+
+  try {
+    localStorage.setItem(WELCOME_STORAGE_KEY, "shown");
+  } catch (error) {
+    // Le message reste visible pour cette visite sans stockage local.
+  }
+}
+
+function showWelcomeOnFirstVisit() {
+  try {
+    if (localStorage.getItem(WELCOME_STORAGE_KEY)) return;
+  } catch (error) {
+    // Affiche le message même si le stockage du navigateur est indisponible.
+  }
+
+  showWelcomeMessage();
+}
+
 function closeGame() {
   gameOverlayEl.classList.remove("is-open");
   gameOverlayEl.setAttribute("aria-hidden", "true");
   gameFrameEl.src = "about:blank";
   gameFrameEl.hidden = true;
+}
+
+function launchFireworks() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const canvas = fireworksCanvasEl;
+  const context = canvas.getContext("2d");
+  if (!context) return;
+
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(width * pixelRatio);
+  canvas.height = Math.round(height * pixelRatio);
+  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  canvas.classList.add("is-active");
+
+  const colors = ["#fff16b", "#ff4d6d", "#57f2b3", "#64c7ff", "#ff9f43", "#e987ff"];
+  const bursts = [
+    { at: 0, x: 0.15, y: 0.24 },
+    { at: 180, x: 0.82, y: 0.2 },
+    { at: 430, x: 0.49, y: 0.42 },
+    { at: 680, x: 0.22, y: 0.62 },
+    { at: 920, x: 0.78, y: 0.56 },
+    { at: 1180, x: 0.5, y: 0.18 },
+    { at: 1460, x: 0.34, y: 0.38 },
+    { at: 1740, x: 0.68, y: 0.34 },
+    { at: 2020, x: 0.5, y: 0.65 },
+  ];
+  const particles = [];
+  let startTime = null;
+  let nextBurst = 0;
+
+  function explode(burst) {
+    const count = width < 500 ? 42 : 62;
+    const centerX = width * burst.x;
+    const centerY = height * burst.y;
+    for (let index = 0; index < count; index += 1) {
+      const angle = (Math.PI * 2 * index) / count + (Math.random() - 0.5) * 0.12;
+      const speed = 1.5 + Math.random() * 5.2;
+      const life = 48 + Math.random() * 42;
+      particles.push({
+        x: centerX,
+        y: centerY,
+        previousX: centerX,
+        previousY: centerY,
+        velocityX: Math.cos(angle) * speed,
+        velocityY: Math.sin(angle) * speed,
+        life,
+        maxLife: life,
+        size: 1.5 + Math.random() * 2.8,
+        color: colors[Math.floor(Math.random() * colors.length)],
+      });
+    }
+  }
+
+  function animate(timestamp) {
+    if (startTime === null) startTime = timestamp;
+    const elapsed = timestamp - startTime;
+    context.clearRect(0, 0, width, height);
+    context.globalCompositeOperation = "lighter";
+
+    while (nextBurst < bursts.length && elapsed >= bursts[nextBurst].at) {
+      explode(bursts[nextBurst]);
+      nextBurst += 1;
+    }
+
+    for (let index = particles.length - 1; index >= 0; index -= 1) {
+      const particle = particles[index];
+      particle.previousX = particle.x;
+      particle.previousY = particle.y;
+      particle.x += particle.velocityX;
+      particle.y += particle.velocityY;
+      particle.velocityX *= 0.985;
+      particle.velocityY = particle.velocityY * 0.985 + 0.045;
+      particle.life -= 1;
+
+      if (particle.life <= 0) {
+        particles.splice(index, 1);
+        continue;
+      }
+
+      context.globalAlpha = particle.life / particle.maxLife;
+      context.strokeStyle = particle.color;
+      context.lineWidth = particle.size * 0.65;
+      context.beginPath();
+      context.moveTo(particle.previousX, particle.previousY);
+      context.lineTo(particle.x, particle.y);
+      context.stroke();
+      context.fillStyle = particle.color;
+      context.beginPath();
+      context.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+      context.fill();
+    }
+
+    context.globalAlpha = 1;
+    context.globalCompositeOperation = "source-over";
+    if (elapsed > 2600 && particles.length === 0) {
+      canvas.classList.remove("is-active");
+      context.clearRect(0, 0, width, height);
+      return;
+    }
+    window.requestAnimationFrame(animate);
+  }
+
+  window.requestAnimationFrame(animate);
 }
 
 function openModalForDay(dayNumber) {
@@ -361,8 +512,11 @@ function openModalForDay(dayNumber) {
     return;
   }
 
+  welcomeTitleEl.hidden = true;
+  modalEl.setAttribute("aria-labelledby", "modal-title");
   const contentNode = document.createElement("div");
   contentNode.className = "modal-content-inner";
+  modalDayEl.hidden = false;
   modalDayEl.textContent = `Jour ${dayNumber}`;
 
   const title = document.createElement("h2");
@@ -395,6 +549,54 @@ function openModalForDay(dayNumber) {
     contentNode.appendChild(text);
   }
 
+  if (content.reponse) {
+    const answer = document.createElement("p");
+    answer.className = "modal-body modal-joke-answer";
+    answer.textContent = content.reponse;
+    answer.tabIndex = 0;
+    answer.setAttribute("role", "button");
+    answer.setAttribute("aria-label", "Réponse de la blague, floutée. Appuyez pour la révéler.");
+    answer.setAttribute("aria-pressed", "false");
+    const revealAnswer = () => {
+      if (answer.classList.contains("is-revealed")) return;
+      answer.classList.add("is-revealed");
+      answer.setAttribute("aria-pressed", "true");
+      answer.setAttribute("aria-label", `Réponse : ${content.reponse}`);
+
+      const accessibleAnswer = document.createElement("span");
+      accessibleAnswer.className = "visually-hidden";
+      accessibleAnswer.textContent = content.reponse;
+      const animatedAnswer = document.createElement("span");
+      animatedAnswer.className = "joke-answer-animation";
+      animatedAnswer.setAttribute("aria-hidden", "true");
+      let letterIndex = 0;
+      Array.from(content.reponse).forEach((character) => {
+        if (/\s/.test(character)) {
+          animatedAnswer.appendChild(document.createTextNode(character));
+          return;
+        }
+        const letter = document.createElement("span");
+        letter.className = "joke-answer-letter";
+        letter.textContent = character;
+        letter.style.setProperty("--recompose-x", `${Math.round((Math.random() - 0.5) * 48)}px`);
+        letter.style.setProperty("--recompose-y", `${Math.round((Math.random() - 0.5) * 36)}px`);
+        letter.style.setProperty("--recompose-rotation", `${Math.round((Math.random() - 0.5) * 90)}deg`);
+        letter.style.setProperty("--recompose-delay", `${letterIndex * 22}ms`);
+        letterIndex += 1;
+        animatedAnswer.appendChild(letter);
+      });
+      answer.replaceChildren(accessibleAnswer, animatedAnswer);
+    };
+    answer.addEventListener("click", revealAnswer, { once: true });
+    answer.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        revealAnswer();
+      }
+    });
+    contentNode.appendChild(answer);
+  }
+
   if (content.lien) {
     const link = document.createElement("a");
     link.className = "modal-link";
@@ -424,6 +626,7 @@ function openModalForDay(dayNumber) {
   }
 
   modalContentEl.replaceChildren(contentNode);
+  modalEl.classList.remove("is-welcome");
   modalEl.classList.add("is-open");
   modalEl.setAttribute("aria-hidden", "false");
 }
@@ -451,6 +654,7 @@ function handleCaseClick(dayNumber, button) {
   button.disabled = true;
   isOpeningCase = true;
   playFoley(FOLEY_SOUNDS.openGift);
+  if (dayNumber === 24) launchFireworks();
   previousCaseEl.disabled = true;
   nextCaseEl.disabled = true;
   setCaseGift(button, getGiftAssets(dayNumber).animation);
@@ -551,6 +755,7 @@ async function loadContent() {
     const data = await response.json();
     contenuParJour = Array.isArray(data) ? data : [];
     renderCalendar();
+    showWelcomeOnFirstVisit();
   } catch (error) {
     console.error(error);
     document.body.insertAdjacentHTML(
@@ -597,7 +802,15 @@ document.addEventListener("keydown", (event) => {
 });
 
 if (isDeveloperMode) {
-  devResetEl.hidden = false;
+  devToolsEl.hidden = false;
+  devJumpFormEl.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const dayNumber = Number(devJumpDayEl.value);
+    if (Number.isInteger(dayNumber) && dayNumber >= 1 && dayNumber <= DAYS.length) {
+      navigateToCase(dayNumber - 1);
+    }
+  });
+  devWelcomeEl.addEventListener("click", showWelcomeMessage);
   devResetEl.addEventListener("click", () => {
     if (!window.confirm("Réinitialiser les cadeaux ouverts sur ce navigateur ?")) {
       return;

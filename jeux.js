@@ -29,6 +29,7 @@ const dayLabel = document.getElementById("day-label");
 const gamePanels = Array.from(document.querySelectorAll(".game-panel"));
 const gameByDay = {
   2: "memory",
+  4: "puzzle",
   6: "reaction",
   10: "quiz",
   14: "sequence",
@@ -513,9 +514,14 @@ startCodeGame();
 const puzzleBoardEl = document.getElementById("puzzle-board");
 const puzzleStatusEl = document.getElementById("puzzle-status");
 const puzzleShuffleEl = document.getElementById("puzzle-shuffle");
+if (requestedDay === 4) {
+  document.getElementById("puzzle-title").textContent = "Le puzzle du cadeau";
+}
 const puzzleImage = new Image();
-const puzzleSourceSize = 76;
-const puzzleCropTop = 18;
+const puzzleArtwork = document.createElement("canvas");
+puzzleArtwork.width = 76;
+puzzleArtwork.height = 76;
+const puzzleArtworkContext = puzzleArtwork.getContext("2d");
 let puzzleTiles = [];
 let puzzleMoves = 0;
 let puzzleSolved = false;
@@ -556,12 +562,12 @@ function renderPuzzle() {
     canvas.setAttribute("aria-hidden", "true");
     const context = canvas.getContext("2d");
     if (context && puzzleImage.complete && puzzleImage.naturalWidth > 0) {
-      const sourceTileSize = puzzleSourceSize / 3;
+      const sourceTileSize = puzzleArtwork.width / 3;
       context.imageSmoothingEnabled = false;
       context.drawImage(
-        puzzleImage,
+        puzzleArtwork,
         (tile % 3) * sourceTileSize,
-        puzzleCropTop + Math.floor(tile / 3) * sourceTileSize,
+        Math.floor(tile / 3) * sourceTileSize,
         sourceTileSize,
         sourceTileSize,
         0,
@@ -611,8 +617,21 @@ function shufflePuzzle() {
   renderPuzzle();
 }
 
-puzzleImage.addEventListener("load", renderPuzzle);
-puzzleImage.src = "images/fond/fond-noel.png";
+puzzleImage.addEventListener("load", () => {
+  puzzleArtworkContext.imageSmoothingEnabled = false;
+  if (requestedDay === 4) {
+    puzzleArtworkContext.fillStyle = "#d6efff";
+    puzzleArtworkContext.fillRect(0, 0, puzzleArtwork.width, puzzleArtwork.height);
+    const scale = Math.min(70 / puzzleImage.naturalWidth, 70 / puzzleImage.naturalHeight);
+    const width = puzzleImage.naturalWidth * scale;
+    const height = puzzleImage.naturalHeight * scale;
+    puzzleArtworkContext.drawImage(puzzleImage, (76 - width) / 2, (76 - height) / 2, width, height);
+  } else {
+    puzzleArtworkContext.drawImage(puzzleImage, 0, 18, 76, 76, 0, 0, 76, 76);
+  }
+  renderPuzzle();
+});
+puzzleImage.src = requestedDay === 4 ? "images/mini-jeux/pere_noel.png" : "images/fond/fond-noel.png";
 puzzleShuffleEl.addEventListener("click", shufflePuzzle);
 shufflePuzzle();
 

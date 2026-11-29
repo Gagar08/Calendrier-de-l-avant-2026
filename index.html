@@ -24,7 +24,15 @@
       </header>
 
       <div id="lock-message" class="lock-message" aria-live="polite"></div>
-      <button id="dev-reset" class="dev-reset" type="button" hidden>Réinitialiser les cadeaux</button>
+      <div id="dev-tools" class="dev-tools" hidden>
+        <form id="dev-jump-form" class="dev-jump">
+          <label for="dev-jump-day">Aller au jour</label>
+          <input id="dev-jump-day" type="number" min="1" max="24" inputmode="numeric" required />
+          <button type="submit">Aller</button>
+        </form>
+        <button id="dev-welcome" class="dev-reset" type="button">Afficher le message de bienvenue</button>
+        <button id="dev-reset" class="dev-reset" type="button">Réinitialiser les cadeaux</button>
+      </div>
 
       <main class="calendar-scene" aria-label="Calendrier de l'avent">
         <button id="previous-case" class="carousel-nav" type="button" aria-label="Case précédente" title="Case précédente">‹</button>
@@ -40,6 +48,7 @@
       <div class="modal-backdrop" data-close="true"></div>
       <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <p id="modal-day" class="modal-day"></p>
+        <h2 id="welcome-title" class="welcome-title" hidden>Un petit mot pour vous</h2>
         <button type="button" class="modal-close" aria-label="Fermer la fenêtre">
           
         </button>
@@ -50,6 +59,8 @@
     <div id="game-overlay" class="game-overlay" aria-hidden="true">
       <iframe id="game-frame" title="Mini-jeu du calendrier" allow="autoplay" tabindex="0" hidden></iframe>
     </div>
+
+    <canvas id="fireworks" class="fireworks" aria-hidden="true"></canvas>
 
     <script src="script.js" defer></script>
   </body>
