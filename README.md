@@ -27,8 +27,8 @@ Les dossiers `images/cases/` et `images/decor/` ne sont pas nécessaires au fonc
 
 - Le calendrier présente **une case à la fois** et s’ouvre sur le numéro correspondant au jour du mois (limité aux cases 1 à 24). Les flèches, les touches ← et →, ou un balayage horizontal sur écran tactile permettent de changer de case.
 - Le titre, le bouton musical et la case sont placés en proportion du fond : ils gardent la même position par rapport au décor quand l’image se redimensionne selon l’écran.
-- Une case est déverrouillée à partir de son jour en décembre de l’année courante. Le paramètre `?date=AAAA-MM-JJ` permet de simuler une date, par exemple `?date=2026-12-07`.
-- Le mode développeur donne accès à toutes les cases avec `?dev=1`, par exemple `/?dev=1` ou `/?date=2026-12-07&dev=1`. Il affiche les commandes pour aller directement à un jour, réinitialiser les cadeaux et rouvrir le message de bienvenue.
+- Une case est déverrouillée à partir de son jour en décembre de l’année courante. En local, le paramètre `?date=AAAA-MM-JJ` permet de simuler une date, par exemple `?date=2026-12-07`.
+- Le mode développeur est actif sur `localhost` et donne accès à toutes les cases sans enregistrer leur ouverture. Les dates simulées avec `?date=AAAA-MM-JJ` fonctionnent aussi uniquement en local. En ligne, les cases restent verrouillées jusqu’à leur jour de décembre.
 - Cliquer sur une case déverrouillée joue l’animation du cadeau, enregistre son ouverture dans le stockage local du navigateur, puis affiche son contenu.
 - Les ouvertures sont conservées dans `localStorage` sous la clé `calendrier-avent-ouvert-2026`. Elles sont propres au navigateur et à l’appareil utilisés.
 - La musique ne démarre qu’après un clic sur le bouton musical. Les fichiers de `sons/music/` passent dans un ordre aléatoire, sans répétition avant que tous les morceaux aient joué. Le bouton permet aussi de mettre la lecture en pause ou de la reprendre. Les effets de `sons/foley/` accompagnent le changement de case et l’ouverture d’un cadeau.

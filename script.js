@@ -75,7 +75,7 @@ const gameOverlayEl = document.getElementById("game-overlay");
 const gameFrameEl = document.getElementById("game-frame");
 const fireworksCanvasEl = document.getElementById("fireworks");
 const isLocalDevelopment = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
-const isDeveloperMode = isLocalDevelopment || new URLSearchParams(window.location.search).get("dev") === "1";
+const isDeveloperMode = isLocalDevelopment;
 const musicEl = new Audio();
 musicEl.volume = 0.25;
 let currentTrackIndex = upcomingTrackIndices.pop();
@@ -91,6 +91,8 @@ let suppressCaseClickUntil = 0;
 // --- Helpers ---------------------------------------------------------------
 
 function getDateOverride() {
+  if (!isLocalDevelopment) return null;
+
   const params = new URLSearchParams(window.location.search);
   const dateValue = params.get("date");
 
@@ -135,7 +137,11 @@ function isUnlocked(dayNumber, baseDate = new Date()) {
 function getStoredOpenDays() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
+    if (!raw) return [];
+
+    const today = new Date();
+    const unlockedThrough = today.getMonth() === 11 ? today.getDate() : 0;
+    return normalizeOpenDays(JSON.parse(raw)).filter((dayNumber) => dayNumber <= unlockedThrough);
   } catch (error) {
     return [];
   }
@@ -660,7 +666,7 @@ function handleCaseClick(dayNumber, button) {
   setCaseGift(button, getGiftAssets(dayNumber).animation);
 
   setTimeout(() => {
-    if (!isDayOpen(dayNumber)) {
+    if (!isDayOpen(dayNumber) && !isDeveloperMode) {
       openDays = normalizeOpenDays([...openDays, dayNumber]);
       saveOpenDays(openDays);
     }
