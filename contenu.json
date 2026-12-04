@@ -29,8 +29,8 @@
   {
     "jour": 5,
     "type": "texte",
-    "titre": "Un souhait pour décembre",
-    "texte": "Que ce mois vous apporte de beaux moments, des rires partagés et de jolies surprises."
+    "titre": "Mot doux",
+    "texte": "Vous êtes mes parents préférés… bon ok, vous êtes les seuls, mais vous gérez !"
   },
   {
     "jour": 6,
@@ -75,8 +75,8 @@
   {
     "jour": 12,
     "type": "texte",
-    "titre": "Une pensée de saison",
-    "texte": "Même les journées les plus froides ont leur douceur : une lumière à la fenêtre, un rire dans la maison, un moment partagé."
+    "titre": "Citation",
+    "texte": "La famille, c’est l’endroit où la vie commence et où l’amour ne finit jamais."
   },
   {
     "jour": 13,
@@ -93,15 +93,16 @@
   },
   {
     "jour": 15,
-    "type": "texte",
+    "type": "blague",
     "titre": "Petit miracle",
-    "texte": "On ne cherche pas toujours le grand événement. Une vraie bonne surprise peut être très discrète."
+    "texte": "Que dit un sapin qui arrive en retard au réveillon ? ",
+    "reponse":  "Je vais encore me faire enguirlander !" 
   },
   {
     "jour": 16,
     "type": "texte",
-    "titre": "Le petit sapin",
-    "texte": "Au fond de la forêt, un petit sapin attendait Noël. Cette année, les étoiles s'étaient posées si bas qu'il pouvait les admirer toute la nuit."
+    "titre": "Pensée positive",
+    "texte": "Papa, Maman, même les journées ordinaires sont plus belles grâce à vous. Merci d'être toujours là."
   },
   {
     "jour": 17,

@@ -512,6 +512,33 @@ function launchFireworks() {
   window.requestAnimationFrame(animate);
 }
 
+async function typewriteModalText(root) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const textElements = Array.from(
+    root.querySelectorAll(".modal-body:not(.modal-joke-answer)"),
+  );
+
+  for (const element of textElements) {
+    const characters = Array.from(element.textContent);
+    if (characters.length === 0) continue;
+
+    element.setAttribute("aria-label", characters.join(""));
+    const typedText = document.createTextNode("");
+    element.replaceChildren(typedText);
+    element.classList.add("is-typing");
+
+    for (const character of characters) {
+      if (!element.isConnected) return;
+      typedText.data += character;
+      const punctuationPause = /[,.!?;:]/.test(character) ? 125 : 24;
+      await new Promise((resolve) => window.setTimeout(resolve, punctuationPause));
+    }
+
+    element.classList.remove("is-typing");
+  }
+}
+
 function openModalForDay(dayNumber) {
   const content = findContentByDay(dayNumber);
   if (!content) {
@@ -635,6 +662,7 @@ function openModalForDay(dayNumber) {
   modalEl.classList.remove("is-welcome");
   modalEl.classList.add("is-open");
   modalEl.setAttribute("aria-hidden", "false");
+  typewriteModalText(contentNode);
 }
 
 function handleCaseClick(dayNumber, button) {
@@ -666,9 +694,9 @@ function handleCaseClick(dayNumber, button) {
   setCaseGift(button, getGiftAssets(dayNumber).animation);
 
   setTimeout(() => {
-    if (!isDayOpen(dayNumber) && !isDeveloperMode) {
+    if (!isDayOpen(dayNumber)) {
       openDays = normalizeOpenDays([...openDays, dayNumber]);
-      saveOpenDays(openDays);
+      if (!isDeveloperMode) saveOpenDays(openDays);
     }
 
     isOpeningCase = false;

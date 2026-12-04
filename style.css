@@ -519,6 +519,18 @@ h1 {
   color: #3b1710;
 }
 
+.modal-body.is-typing::after {
+  content: "▋";
+  display: inline-block;
+  margin-left: 0.15em;
+  color: #a66b19;
+  animation: terminalCursor 700ms steps(2, start) infinite;
+}
+
+@keyframes terminalCursor {
+  to { visibility: hidden; }
+}
+
 .welcome-title {
   flex: 0 0 auto;
   margin: clamp(1.5rem, 6vw, 2rem) 0 0.65rem;
