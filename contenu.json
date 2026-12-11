@@ -95,7 +95,7 @@
   {
     "jour": 15,
     "type": "blague",
-    "titre": "Petit miracle",
+    "titre": "Petite blagounette",
     "texte": "Que dit un sapin qui arrive en retard au réveillon ? ",
     "reponse":  "Je vais encore me faire enguirlander !" 
   },
@@ -109,7 +109,7 @@
     "jour": 17,
     "type": "texte",
     "titre": "Un mot doux",
-    "texte": "N'oublie pas que ta présence rend les journées des personnes qui t'aiment un peu plus belles."
+    "texte": "N'oubliez pas que votre présence rend les journées des personnes qui vous aiment un peu plus belles."
   },
   {
     "jour": 18,
@@ -121,8 +121,8 @@
   {
     "jour": 19,
     "type": "texte",
-    "titre": "Message de soutien",
-    "texte": "Tu fais déjà plus de bien que tu ne le crois. Continue, doucement mais sûrement."
+    "titre": "Citation",
+    "texte": "La vie est un mystère qu’il faut vivre, et non un problème à résoudre."
   },
   {
     "jour": 20,
@@ -134,8 +134,8 @@
   {
     "jour": 21,
     "type": "texte",
-    "titre": "La veille de Noël",
-    "texte": "La maison ralentit, les lumières brillent et l'impatience grandit. Que cette soirée soit paisible et pleine de chaleur."
+    "titre": "Mots doux",
+    "texte": "Vous êtes la seule musique dans mon coeur qui puisse faire danser ma vie. <3"
   },
   {
     "jour": 22,
@@ -146,14 +146,15 @@
   },
   {
     "jour": 23,
-    "type": "texte",
-    "titre": "Le mot de la fin",
-    "texte": "La magie n'est pas dans le complexe. Elle est souvent dans la simplicité et dans le fait d'être ensemble."
+    "type": "blague",
+    "titre": "Petite blagounette",
+    "texte": "Comment appelle-t-on un vieux bonhomme de neige ?",
+    "reponse" : "Une flaque"
   },
   {
     "jour": 24,
     "type": "texte",
     "titre": "Joyeux Noël !",
-    "texte": "Tu es arrivé au dernier jour du calendrier. Je te souhaite une journée pleine de douceur, de rires et de beaux moments avec les personnes que tu aimes."
+    "texte": "Voila, c'est déja le dernier jour de ce calendrier :,( J'espère qu'il vous aura plus ! Mais surtout, Joyeux Noel !!"
   }
 ]

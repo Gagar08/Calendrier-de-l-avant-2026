@@ -496,6 +496,29 @@ h1 {
   gap: 0.9rem;
 }
 
+.modal.is-final-day .modal-content-inner {
+  justify-items: center;
+  gap: 0.7rem;
+  text-align: center;
+}
+
+body.is-finale-active::before {
+  position: fixed;
+  z-index: 59;
+  inset: 0;
+  content: "";
+  background: #fff7d1;
+  opacity: 0;
+  pointer-events: none;
+  animation: finaleFlash 5.3s linear both;
+}
+
+@keyframes finaleFlash {
+  0%, 4%, 9%, 15%, 21%, 27%, 34%, 41%, 48%, 55%, 62%, 69%, 76%, 83%, 90%, 100% { opacity: 0; }
+  2%, 13%, 25%, 39%, 53%, 67%, 81%, 94% { opacity: 0.18; }
+  11%, 32%, 46%, 60%, 74%, 88% { opacity: 0.1; }
+}
+
 .modal-day {
   position: absolute;
   z-index: 1;

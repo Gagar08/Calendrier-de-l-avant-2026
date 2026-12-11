@@ -87,6 +87,7 @@ let isOpeningCase = false;
 let isNavigating = false;
 let swipeStart = null;
 let suppressCaseClickUntil = 0;
+let fireworksFrameId = null;
 
 // --- Helpers ---------------------------------------------------------------
 
@@ -349,6 +350,7 @@ function findContentByDay(dayNumber) {
 }
 
 function closeModal() {
+  stopFireworks();
   modalEl.classList.remove("is-open");
   modalEl.classList.remove("is-welcome");
   modalEl.setAttribute("aria-hidden", "true");
@@ -409,6 +411,8 @@ function closeGame() {
 function launchFireworks() {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+  if (fireworksFrameId !== null) window.cancelAnimationFrame(fireworksFrameId);
+
   const canvas = fireworksCanvasEl;
   const context = canvas.getContext("2d");
   if (!context) return;
@@ -420,27 +424,33 @@ function launchFireworks() {
   canvas.height = Math.round(height * pixelRatio);
   context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
   canvas.classList.add("is-active");
+  document.body.classList.add("is-finale-active");
 
-  const colors = ["#fff16b", "#ff4d6d", "#57f2b3", "#64c7ff", "#ff9f43", "#e987ff"];
+  const colors = ["#fff16b", "#ff4d6d", "#57f2b3", "#64c7ff", "#ff9f43", "#e987ff", "#ffffff"];
   const bursts = [
-    { at: 0, x: 0.15, y: 0.24 },
-    { at: 180, x: 0.82, y: 0.2 },
-    { at: 430, x: 0.49, y: 0.42 },
-    { at: 680, x: 0.22, y: 0.62 },
-    { at: 920, x: 0.78, y: 0.56 },
-    { at: 1180, x: 0.5, y: 0.18 },
-    { at: 1460, x: 0.34, y: 0.38 },
-    { at: 1740, x: 0.68, y: 0.34 },
-    { at: 2020, x: 0.5, y: 0.65 },
+    { at: 0, x: 0.12, y: 0.26 }, { at: 170, x: 0.86, y: 0.24 },
+    { at: 360, x: 0.5, y: 0.18 }, { at: 560, x: 0.28, y: 0.42 },
+    { at: 760, x: 0.72, y: 0.4 }, { at: 960, x: 0.08, y: 0.62 },
+    { at: 1160, x: 0.92, y: 0.62 }, { at: 1370, x: 0.5, y: 0.46 },
+    { at: 1580, x: 0.18, y: 0.3 }, { at: 1790, x: 0.82, y: 0.3 },
+    { at: 2000, x: 0.36, y: 0.2 }, { at: 2210, x: 0.64, y: 0.2 },
+    { at: 2440, x: 0.25, y: 0.58 }, { at: 2670, x: 0.75, y: 0.58 },
+    { at: 2900, x: 0.5, y: 0.32 }, { at: 3150, x: 0.12, y: 0.42 },
+    { at: 3400, x: 0.88, y: 0.42 }, { at: 3700, x: 0.5, y: 0.56 },
+    { at: 4050, x: 0.32, y: 0.3 }, { at: 4300, x: 0.68, y: 0.3 },
+    { at: 4580, x: 0.5, y: 0.22 },
   ];
   const particles = [];
+  const shockwaves = [];
   let startTime = null;
   let nextBurst = 0;
+  const cycleDuration = 4800;
 
   function explode(burst) {
-    const count = width < 500 ? 42 : 62;
+    const count = width < 500 ? 54 : 86;
     const centerX = width * burst.x;
     const centerY = height * burst.y;
+    shockwaves.push({ x: centerX, y: centerY, radius: 2, life: 32, color: colors[nextBurst % colors.length] });
     for (let index = 0; index < count; index += 1) {
       const angle = (Math.PI * 2 * index) / count + (Math.random() - 0.5) * 0.12;
       const speed = 1.5 + Math.random() * 5.2;
@@ -448,8 +458,6 @@ function launchFireworks() {
       particles.push({
         x: centerX,
         y: centerY,
-        previousX: centerX,
-        previousY: centerY,
         velocityX: Math.cos(angle) * speed,
         velocityY: Math.sin(angle) * speed,
         life,
@@ -458,11 +466,33 @@ function launchFireworks() {
         color: colors[Math.floor(Math.random() * colors.length)],
       });
     }
+    if (nextBurst === bursts.length - 1) {
+      for (let index = 0; index < count; index += 1) {
+        const angle = (Math.PI * 2 * index) / count;
+        const speed = 3 + Math.random() * 5;
+        particles.push({
+          x: centerX,
+          y: centerY,
+          velocityX: Math.cos(angle) * speed,
+          velocityY: Math.sin(angle) * speed,
+          life: 100 + Math.random() * 30,
+          maxLife: 130,
+          size: 2.5 + Math.random() * 3,
+          color: colors[index % colors.length],
+        });
+      }
+    }
   }
 
   function animate(timestamp) {
     if (startTime === null) startTime = timestamp;
-    const elapsed = timestamp - startTime;
+    let elapsed = timestamp - startTime;
+    if (elapsed >= cycleDuration) {
+      const completedCycles = Math.floor(elapsed / cycleDuration);
+      startTime += completedCycles * cycleDuration;
+      elapsed = timestamp - startTime;
+      nextBurst = 0;
+    }
     context.clearRect(0, 0, width, height);
     context.globalCompositeOperation = "lighter";
 
@@ -471,10 +501,29 @@ function launchFireworks() {
       nextBurst += 1;
     }
 
+    for (let index = shockwaves.length - 1; index >= 0; index -= 1) {
+      const wave = shockwaves[index];
+      wave.radius += 3.3;
+      wave.life -= 1;
+      if (wave.life <= 0) {
+        shockwaves.splice(index, 1);
+        continue;
+      }
+      context.globalAlpha = wave.life / 32;
+      context.fillStyle = wave.color;
+      const ringSize = Math.round(wave.radius / 4) * 4;
+      const centerX = Math.round(wave.x / 4) * 4;
+      const centerY = Math.round(wave.y / 4) * 4;
+      for (let offset = -ringSize; offset <= ringSize; offset += 8) {
+        context.fillRect(centerX + offset, centerY - ringSize, 4, 4);
+        context.fillRect(centerX + offset, centerY + ringSize, 4, 4);
+        context.fillRect(centerX - ringSize, centerY + offset, 4, 4);
+        context.fillRect(centerX + ringSize, centerY + offset, 4, 4);
+      }
+    }
+
     for (let index = particles.length - 1; index >= 0; index -= 1) {
       const particle = particles[index];
-      particle.previousX = particle.x;
-      particle.previousY = particle.y;
       particle.x += particle.velocityX;
       particle.y += particle.velocityY;
       particle.velocityX *= 0.985;
@@ -487,29 +536,33 @@ function launchFireworks() {
       }
 
       context.globalAlpha = particle.life / particle.maxLife;
-      context.strokeStyle = particle.color;
-      context.lineWidth = particle.size * 0.65;
-      context.beginPath();
-      context.moveTo(particle.previousX, particle.previousY);
-      context.lineTo(particle.x, particle.y);
-      context.stroke();
       context.fillStyle = particle.color;
-      context.beginPath();
-      context.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
-      context.fill();
+      const pixelSize = Math.max(4, Math.round(particle.size / 4) * 4);
+      const pixelX = Math.round(particle.x / 4) * 4;
+      const pixelY = Math.round(particle.y / 4) * 4;
+      context.fillRect(pixelX, pixelY, pixelSize, pixelSize);
     }
 
     context.globalAlpha = 1;
     context.globalCompositeOperation = "source-over";
-    if (elapsed > 2600 && particles.length === 0) {
-      canvas.classList.remove("is-active");
-      context.clearRect(0, 0, width, height);
-      return;
-    }
-    window.requestAnimationFrame(animate);
+    fireworksFrameId = window.requestAnimationFrame(animate);
   }
 
-  window.requestAnimationFrame(animate);
+  fireworksFrameId = window.requestAnimationFrame(animate);
+}
+
+function stopFireworks() {
+  if (fireworksFrameId !== null) {
+    window.cancelAnimationFrame(fireworksFrameId);
+    fireworksFrameId = null;
+  }
+  fireworksCanvasEl.classList.remove("is-active");
+  document.body.classList.remove("is-finale-active");
+  const context = fireworksCanvasEl.getContext("2d");
+  if (context) {
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.clearRect(0, 0, fireworksCanvasEl.width, fireworksCanvasEl.height);
+  }
 }
 
 async function typewriteModalText(root) {
@@ -546,6 +599,7 @@ function openModalForDay(dayNumber) {
   }
 
   welcomeTitleEl.hidden = true;
+  modalEl.classList.toggle("is-final-day", dayNumber === 24);
   modalEl.setAttribute("aria-labelledby", "modal-title");
   const contentNode = document.createElement("div");
   contentNode.className = "modal-content-inner";
@@ -663,6 +717,7 @@ function openModalForDay(dayNumber) {
   modalEl.classList.add("is-open");
   modalEl.setAttribute("aria-hidden", "false");
   typewriteModalText(contentNode);
+  if (dayNumber === 24) launchFireworks();
 }
 
 function handleCaseClick(dayNumber, button) {
@@ -688,7 +743,6 @@ function handleCaseClick(dayNumber, button) {
   button.disabled = true;
   isOpeningCase = true;
   playFoley(FOLEY_SOUNDS.openGift);
-  if (dayNumber === 24) launchFireworks();
   previousCaseEl.disabled = true;
   nextCaseEl.disabled = true;
   setCaseGift(button, getGiftAssets(dayNumber).animation);
