@@ -116,6 +116,24 @@ h1 { margin: 0.4rem 0; font-size: clamp(1rem, 4vw, 1.65rem); }
 .memory-card.is-revealed, .memory-card.is-matched { border-color: #fff4dc; background: #f3d8a8; color: #38243b; }
 .memory-card.is-matched { outline: 3px solid var(--green); outline-offset: -6px; cursor: default; }
 
+.birthday-game-wrap {
+  width: min(100%, 400px);
+  margin: 1rem auto;
+  border: 4px solid var(--gold);
+  background: #17233b;
+  box-shadow: 5px 5px 0 #0b0a12;
+}
+
+.birthday-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 400 / 540;
+  image-rendering: pixelated;
+  touch-action: none;
+  outline-offset: 4px;
+}
+
 .reaction-area {
   position: relative;
   min-height: 240px;

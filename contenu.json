@@ -80,9 +80,10 @@
   },
   {
     "jour": 13,
-    "type": "texte",
-    "titre": "La lumière des fêtes",
-    "texte": "Les petites lumières de décembre rappellent que même les nuits les plus longues peuvent être chaleureuses."
+    "type": "lien",
+    "titre": "Catastrophe",
+    "texte": "Olala, Edgar à perdu tout ces cadeaux le jour de son anniversaire ! Aidez le à les rattraper en evitant les bonhomes de neige !",
+    "lien": "jeux.html?jour=13"
   },
   {
     "jour": 14,

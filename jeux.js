@@ -32,6 +32,7 @@ const gameByDay = {
   4: "puzzle",
   6: "reaction",
   10: "quiz",
+  13: "birthday",
   14: "sequence",
   18: "code",
   20: "puzzle",
@@ -689,3 +690,209 @@ wordForm.addEventListener("submit", (event) => {
 });
 
 showMysteryWord();
+
+// Anniversaire : déplace le sprite du joueur pour attraper les cadeaux.
+const birthdayCanvas = document.getElementById("birthday-canvas");
+const birthdayContext = birthdayCanvas.getContext("2d");
+const birthdayStatus = document.getElementById("birthday-status");
+const birthdayStart = document.getElementById("birthday-start");
+const birthdaySprites = {
+  player: new Image(),
+  gift: new Image(),
+  snowman: new Image(),
+};
+birthdaySprites.player.src = "images/mini-jeux/moi.png";
+birthdaySprites.gift.src = "images/mini-jeux/cadeau.png";
+birthdaySprites.snowman.src = "images/mini-jeux/bonhome.png";
+
+const birthdayStars = Array.from({ length: 38 }, () => ({
+  x: Math.random() * birthdayCanvas.width,
+  y: Math.random() * (birthdayCanvas.height - 100),
+  size: Math.random() * 2 + 1,
+}));
+const birthdayPlayer = { x: birthdayCanvas.width / 2, targetX: birthdayCanvas.width / 2 };
+let birthdayItems = [];
+let birthdayScore = 0;
+let birthdayLives = 3;
+let birthdayTime = 30;
+let birthdaySpawnElapsed = 0;
+let birthdayPreviousFrame = 0;
+let birthdayPlaying = false;
+let birthdayPointerDown = false;
+
+function drawBirthdayGame() {
+  const { width, height } = birthdayCanvas;
+  const sky = birthdayContext.createLinearGradient(0, 0, 0, height);
+  sky.addColorStop(0, "#17233b");
+  sky.addColorStop(1, "#3b3151");
+  birthdayContext.fillStyle = sky;
+  birthdayContext.fillRect(0, 0, width, height);
+
+  birthdayContext.fillStyle = "rgba(255, 244, 220, 0.8)";
+  birthdayStars.forEach((star) => {
+    birthdayContext.fillRect(star.x, star.y, star.size, star.size);
+  });
+
+  birthdayContext.fillStyle = "#e8f2f6";
+  birthdayContext.fillRect(0, height - 19, width, 19);
+
+  birthdayContext.imageSmoothingEnabled = false;
+  birthdayItems.forEach((item) => {
+    const sprite = item.type === "gift" ? birthdaySprites.gift : birthdaySprites.snowman;
+    const spriteWidth = item.type === "gift" ? 39 : 30;
+    const spriteHeight = item.type === "gift" ? 39 : 44;
+    if (sprite.complete && sprite.naturalWidth) {
+      birthdayContext.drawImage(
+        sprite,
+        item.x - spriteWidth / 2,
+        item.y - spriteHeight / 2,
+        spriteWidth,
+        spriteHeight,
+      );
+    } else {
+      birthdayContext.font = "32px sans-serif";
+      birthdayContext.fillText(item.type === "gift" ? "🎁" : "☃️", item.x - 16, item.y + 12);
+    }
+  });
+
+  const playerWidth = 52;
+  const playerHeight = 108;
+  const playerTop = height - playerHeight - 15;
+  if (birthdaySprites.player.complete && birthdaySprites.player.naturalWidth) {
+    birthdayContext.drawImage(
+      birthdaySprites.player,
+      birthdayPlayer.x - playerWidth / 2,
+      playerTop,
+      playerWidth,
+      playerHeight,
+    );
+  }
+
+  birthdayContext.fillStyle = "#fff4dc";
+  birthdayContext.font = "bold 18px monospace";
+  birthdayContext.textAlign = "left";
+  birthdayContext.fillText(`🎁 ${birthdayScore}/10`, 14, 28);
+  birthdayContext.textAlign = "right";
+  birthdayContext.fillText(`❤️ ${birthdayLives}   ${Math.ceil(birthdayTime)}s`, width - 14, 28);
+
+  if (!birthdayPlaying) {
+    birthdayContext.fillStyle = "rgba(12, 14, 28, 0.72)";
+    birthdayContext.fillRect(26, height / 2 - 62, width - 52, 124);
+    birthdayContext.fillStyle = "#ffd56f";
+    birthdayContext.textAlign = "center";
+    birthdayContext.font = "bold 22px monospace";
+    birthdayContext.fillText(birthdayScore >= 10 ? "Catastrophe !" : "ATTRAPE LES CADEAUX !", width / 2, height / 2 - 12);
+    birthdayContext.fillStyle = "#fff4dc";
+    birthdayContext.font = "15px monospace";
+    birthdayContext.fillText(birthdayScore >= 10 ? "Champion !" : "Évite les bonshommes !", width / 2, height / 2 + 22);
+  }
+}
+
+function finishBirthdayGame(won) {
+  birthdayPlaying = false;
+  birthdayStart.textContent = "Rejouer";
+  birthdayStatus.textContent = won
+    ? "Bravo ! Tu as attrapé tous les cadeaux !"
+    : `Partie terminée : ${birthdayScore} cadeau${birthdayScore === 1 ? "" : "x"} attrapé${birthdayScore === 1 ? "" : "s"}.`;
+  drawBirthdayGame();
+}
+
+function updateBirthdayGame(timestamp) {
+  if (!birthdayPlaying) return;
+  const elapsed = Math.min((timestamp - birthdayPreviousFrame) / 1000, 0.05);
+  birthdayPreviousFrame = timestamp;
+  birthdayTime -= elapsed;
+  birthdaySpawnElapsed += elapsed;
+  const movementEase = 1 - Math.exp(-elapsed * 18);
+  birthdayPlayer.x += (birthdayPlayer.targetX - birthdayPlayer.x) * movementEase;
+  if (Math.abs(birthdayPlayer.targetX - birthdayPlayer.x) < 0.25) {
+    birthdayPlayer.x = birthdayPlayer.targetX;
+  }
+
+  if (birthdaySpawnElapsed >= 0.58) {
+    birthdaySpawnElapsed = 0;
+    birthdayItems.push({
+      type: Math.random() < 0.72 ? "gift" : "snowman",
+      x: 25 + Math.random() * (birthdayCanvas.width - 50),
+      y: -30,
+      speed: 150 + Math.random() * 110,
+    });
+  }
+
+  const playerTop = birthdayCanvas.height - 123;
+  birthdayItems = birthdayItems.filter((item) => {
+    if (!birthdayPlaying) return true;
+    item.y += item.speed * elapsed;
+    const caught = Math.abs(item.x - birthdayPlayer.x) < 38
+      && item.y >= playerTop
+      && item.y <= birthdayCanvas.height - 18;
+    if (caught) {
+      if (item.type === "gift") {
+        birthdayScore += 1;
+        birthdayStatus.textContent = `Cadeaux : ${birthdayScore}/10. Bonshommes restants : ${birthdayLives}.`;
+        if (birthdayScore >= 10) {
+          playCorrectSound();
+          finishBirthdayGame(true);
+        }
+      } else {
+        birthdayLives -= 1;
+        playWrongSound();
+        birthdayStatus.textContent = `Oups ! Il te reste ${birthdayLives} vie${birthdayLives === 1 ? "" : "s"}.`;
+        if (birthdayLives <= 0) finishBirthdayGame(false);
+      }
+      return false;
+    }
+    return item.y < birthdayCanvas.height + 35;
+  });
+
+  if (birthdayTime <= 0 && birthdayPlaying) finishBirthdayGame(birthdayScore >= 10);
+  drawBirthdayGame();
+  if (birthdayPlaying) window.requestAnimationFrame(updateBirthdayGame);
+}
+
+function moveBirthdayPlayer(event) {
+  const rect = birthdayCanvas.getBoundingClientRect();
+  const canvasX = (event.clientX - rect.left) * (birthdayCanvas.width / rect.width);
+  birthdayPlayer.targetX = Math.max(28, Math.min(birthdayCanvas.width - 28, canvasX));
+}
+
+function startBirthdayGame() {
+  birthdayScore = 0;
+  birthdayLives = 3;
+  birthdayTime = 30;
+  birthdaySpawnElapsed = 0;
+  birthdayItems = [];
+  birthdayPlayer.x = birthdayCanvas.width / 2;
+  birthdayPlayer.targetX = birthdayPlayer.x;
+  birthdayPlaying = true;
+  birthdayStart.textContent = "Recommencer";
+  birthdayStatus.textContent = "Attrape les cadeaux, évite les bonshommes de neige !";
+  birthdayCanvas.focus();
+  birthdayPreviousFrame = performance.now();
+  window.requestAnimationFrame(updateBirthdayGame);
+}
+
+birthdayCanvas.addEventListener("pointerdown", (event) => {
+  birthdayPointerDown = true;
+  birthdayCanvas.setPointerCapture(event.pointerId);
+  moveBirthdayPlayer(event);
+});
+birthdayCanvas.addEventListener("pointermove", (event) => {
+  if (birthdayPointerDown) moveBirthdayPlayer(event);
+});
+const stopBirthdayPointer = () => { birthdayPointerDown = false; };
+birthdayCanvas.addEventListener("pointerup", stopBirthdayPointer);
+birthdayCanvas.addEventListener("pointercancel", stopBirthdayPointer);
+birthdayCanvas.addEventListener("keydown", (event) => {
+  if (!birthdayPlaying || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+  event.preventDefault();
+  birthdayPlayer.targetX += event.key === "ArrowLeft" ? -38 : 38;
+  birthdayPlayer.targetX = Math.max(28, Math.min(birthdayCanvas.width - 28, birthdayPlayer.targetX));
+});
+birthdayStart.addEventListener("click", startBirthdayGame);
+Object.values(birthdaySprites).forEach((sprite) => {
+  sprite.addEventListener("load", () => {
+    if (!birthdayPlaying) drawBirthdayGame();
+  });
+});
+drawBirthdayGame();

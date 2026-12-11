@@ -86,6 +86,16 @@
         <button id="code-restart" class="action-button" type="button" hidden>Nouvelle partie</button>
       </section>
 
+      <section class="game-panel" id="game-birthday" aria-labelledby="birthday-title" hidden>
+        <h2 id="birthday-title">Catastrophe !</h2>
+        <p>Déplace moi pour attraper 10 cadeaux. Évite les bonshommes de neige !</p>
+        <p id="birthday-status" class="game-status" aria-live="polite">Utilise le doigt, la souris ou les flèches ← →.</p>
+        <div class="birthday-game-wrap">
+          <canvas id="birthday-canvas" class="birthday-canvas" width="400" height="540" tabindex="0" role="application" aria-label="Catastrophe. Attrape les cadeaux et évite les bonshommes de neige. Déplace-moi en faisant glisser le doigt sur le jeu."></canvas>
+        </div>
+        <button id="birthday-start" class="action-button" type="button">Jouer</button>
+      </section>
+
       <section class="game-panel" id="game-puzzle" aria-labelledby="puzzle-title" hidden>
         <h2 id="puzzle-title">Le puzzle de Noël</h2>
         <p>Reconstitue l’image en faisant glisser les pièces voisines de la case vide.</p>
